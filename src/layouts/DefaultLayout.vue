@@ -13,7 +13,7 @@ const themeClass = computed(() => {
 </script>
 
 <template>
-  <div class="themed-root flex min-h-dvh flex-col bg-background text-foreground" :class="themeClass">
+  <div class="themed-root flex min-h-dvh flex-col bg-background font-sans text-foreground" :class="themeClass">
     <AppHeader />
     <main class="flex-1">
       <RouterView v-slot="{ Component }">
@@ -27,20 +27,37 @@ const themeClass = computed(() => {
 </template>
 
 <style scoped>
-.page-enter-active,
+.page-enter-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .page-leave-active {
   transition:
-    opacity 0.35s ease,
-    transform 0.35s ease;
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px) scale(0.995);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-12px);
+  transform: translateY(-6px) scale(0.997);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 0.2s ease;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    transform: none;
+  }
 }
 </style>

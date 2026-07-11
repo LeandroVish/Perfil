@@ -49,6 +49,11 @@ export interface InterestCategory {
   items: InterestItem[]
 }
 
+export interface FunFact {
+  label: string
+  value: string
+}
+
 export interface Profile {
   name: string
   title: string
@@ -63,4 +68,7 @@ export interface Profile {
   experience: Experience[]
   gallery: GalleryPhoto[]
   interests: InterestCategory[]
+  currentFocus: string[]
+  funFacts: FunFact[]
+  stack: string[]
 }

@@ -104,4 +104,16 @@ export const profile: Profile = {
     ],
   },
   ],
+  currentFocus: [
+  'Aprofundando em Vue 3 e no ecossistema TypeScript',
+  'Estudando arquitetura de front-end e design de interfaces',
+  'Explorando animações e microinterações na web',
+  ],
+  funFacts: [
+  { label: 'café_por_dia', value: '\u2265 3 xícaras' },
+  { label: 'editor', value: 'sim, eu personalizo demais' },
+  { label: 'modo_preferido', value: 'dark (sempre)' },
+  { label: 'música_codando', value: 'lo-fi & rock' },
+  ],
+  stack: ['Vue 3', 'TypeScript', 'Vite', 'Tailwind CSS', 'Node.js', 'Pinia'],
 }

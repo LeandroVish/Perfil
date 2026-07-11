@@ -2,7 +2,6 @@
 import type { Component } from 'vue'
 import { BookOpen, Film, Gamepad2, Music, Sparkles, Tv, Utensils } from '@lucide/vue'
 import type { InterestCategory } from '@/types/profile'
-import BaseCard from '@/components/ui/BaseCard.vue'
 
 defineProps<{
   categories: InterestCategory[]
@@ -17,41 +16,59 @@ const iconMap: Record<string, Component> = {
   utensils: Utensils,
 }
 
+const gradients = [
+  'from-orange-500 to-red-500',
+  'from-amber-500 to-orange-600',
+  'from-rose-500 to-red-600',
+  'from-red-500 to-orange-500',
+  'from-yellow-500 to-amber-600',
+  'from-orange-400 to-rose-500',
+]
+
 function iconFor(name: string): Component {
   return iconMap[name] ?? Sparkles
 }
 </script>
 
 <template>
-  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    <BaseCard
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <article
       v-for="(category, index) in categories"
       :key="category.id"
-      hover
+      class="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
       v-motion
       :initial="{ opacity: 0, y: 20 }"
       :visible-once="{ opacity: 1, y: 0, transition: { delay: index * 80 } }"
     >
-      <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <component :is="iconFor(category.icon)" :size="20" />
+      <!-- brilho de fundo no hover -->
+      <div
+        class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-30"
+        :class="gradients[index % gradients.length]"
+      />
+
+      <div class="relative flex items-center gap-3">
+        <span
+          class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm"
+          :class="gradients[index % gradients.length]"
+        >
+          <component :is="iconFor(category.icon)" :size="22" />
         </span>
         <h3 class="text-lg font-semibold text-foreground">
           {{ category.label }}
         </h3>
       </div>
 
-      <ul class="mt-4 space-y-2">
-        <li
+      <div class="relative mt-4 flex flex-wrap gap-2">
+        <span
           v-for="item in category.items"
           :key="item.name"
-          class="flex items-baseline gap-2 text-sm"
+          class="group/chip inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-3 py-1 text-sm text-foreground transition-colors hover:border-primary/40"
+          :title="item.note"
         >
-          <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-          <span class="font-medium text-foreground">{{ item.name }}</span>
-          <span v-if="item.note" class="text-muted">— {{ item.note }}</span>
-        </li>
-      </ul>
-    </BaseCard>
+          {{ item.name }}
+          <span v-if="item.note" class="text-xs text-muted">· {{ item.note }}</span>
+        </span>
+      </div>
+    </article>
   </div>
 </template>

@@ -1,74 +1,113 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Flame, Sparkles } from '@lucide/vue'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { useProfileStore } from '@/stores/profile'
 import { thoughtsByRealm } from '@/data/thoughts'
 import ThoughtBlock from '@/components/thoughts/ThoughtBlock.vue'
 
 usePageMeta('Pensamentos')
 
+const { profile } = useProfileStore()
+
 const overworld = computed(() => thoughtsByRealm('overworld'))
+const overworldSection = ref<HTMLElement | null>(null)
+
+const scene = "url('/gallery/4K%20Minecraft%20Nature.jpeg')"
+
+const splashes = [
+  'Agora com mais ideias!',
+  'Feito à mão, bloco por bloco!',
+  'Com café incluído!',
+  'Cuidado com os Creepers!',
+]
+const splash = splashes[Math.floor(Math.random() * splashes.length)]
+
+function scrollToOverworld() {
+  overworldSection.value?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-    <header class="text-center">
-      <h1
-        class="font-pixel text-2xl leading-relaxed text-primary sm:text-4xl"
-        v-motion
-        :initial="{ opacity: 0, y: -16 }"
-        :enter="{ opacity: 1, y: 0 }"
-      >
-        Pensamentos
-      </h1>
-      <p class="mx-auto mt-6 max-w-2xl text-xl text-muted font-pixel-body">
-        Bem-vindo ao meu Overworld de ideias, reflexões e comentários aleatórios.
-        Explore por aqui — ou atravesse um portal para outras dimensões.
-      </p>
-    </header>
+  <div>
+    <!-- MENU PRINCIPAL estilo Minecraft -->
+    <section
+      class="relative flex min-h-[calc(100dvh-64px)] items-center justify-center bg-cover bg-center px-4 py-16"
+      :style="{ backgroundImage: scene }"
+    >
+      <!-- escurecimento do fundo (como o menu do MC) -->
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-black/55" />
 
-    <!-- Portais -->
-    <div class="mt-10 grid gap-5 sm:grid-cols-2">
-      <RouterLink
-        to="/pensamentos/nether"
-        class="mc-block group relative flex items-center gap-4 overflow-hidden bg-[oklch(0.3_0.12_25)] p-6 transition-transform hover:-translate-y-1"
-      >
-        <span class="animate-portal flex h-14 w-14 items-center justify-center rounded-md bg-[oklch(0.5_0.2_25)] text-white">
-          <Flame :size="28" />
-        </span>
-        <span>
-          <span class="block font-pixel text-sm text-[oklch(0.95_0.05_45)] sm:text-base">Nether</span>
-          <span class="mt-2 block text-lg text-[oklch(0.9_0.06_45)] font-pixel-body">
-            Pensamentos sob pressão e no caos
+      <div class="relative w-full max-w-md text-center">
+        <!-- Logo + splash -->
+        <div class="relative mb-10">
+          <h1
+            class="mc-logo text-3xl leading-tight sm:text-4xl"
+            v-motion
+            :initial="{ opacity: 0, y: -20 }"
+            :enter="{ opacity: 1, y: 0 }"
+          >
+            PENSA<br />MENTOS
+          </h1>
+          <p class="mt-3 font-pixel text-[0.6rem] text-[#d7d7d7] drop-shadow-[2px_2px_0_rgba(0,0,0,0.6)]">
+            EDIÇÃO PESSOAL
+          </p>
+          <span
+            class="animate-splash mc-splash absolute -right-2 -top-2 text-[0.6rem] sm:text-xs"
+          >
+            {{ splash }}
           </span>
-        </span>
-      </RouterLink>
+        </div>
 
-      <RouterLink
-        to="/pensamentos/the-end"
-        class="mc-block group relative flex items-center gap-4 overflow-hidden bg-[oklch(0.22_0.06_300)] p-6 transition-transform hover:-translate-y-1"
+        <!-- Botões de pedra -->
+        <div
+          class="space-y-3"
+          v-motion
+          :initial="{ opacity: 0, y: 20 }"
+          :enter="{ opacity: 1, y: 0, transition: { delay: 150 } }"
+        >
+          <button type="button" class="mc-btn w-full" @click="scrollToOverworld">
+            Overworld — Pensamentos
+          </button>
+
+          <RouterLink to="/pensamentos/nether" class="mc-btn w-full">
+            Ir para o Nether
+          </RouterLink>
+
+          <RouterLink to="/pensamentos/the-end" class="mc-btn w-full">
+            Ir para o The End
+          </RouterLink>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <RouterLink to="/sobre" class="mc-btn">Sobre</RouterLink>
+            <RouterLink to="/" class="mc-btn">Início</RouterLink>
+          </div>
+        </div>
+
+        <p class="mt-8 font-pixel text-[0.5rem] text-white/70 drop-shadow-[1px_1px_0_rgba(0,0,0,0.7)]">
+          v1.0 — Perfil de {{ profile.name }}
+        </p>
+      </div>
+    </section>
+
+    <!-- INVENTÁRIO DE PENSAMENTOS (Overworld) -->
+    <section
+      ref="overworldSection"
+      class="mx-auto max-w-5xl scroll-mt-20 px-4 py-16 sm:px-6"
+    >
+      <h2
+        class="mb-8 text-center font-pixel text-lg text-primary drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)] sm:text-2xl"
       >
-        <span class="animate-portal flex h-14 w-14 items-center justify-center rounded-md bg-[oklch(0.4_0.12_300)] text-[oklch(0.95_0.12_100)]">
-          <Sparkles :size="28" />
-        </span>
-        <span>
-          <span class="block font-pixel text-sm text-[oklch(0.95_0.05_100)] sm:text-base">The End</span>
-          <span class="mt-2 block text-lg text-[oklch(0.9_0.04_300)] font-pixel-body">
-            Ideias do vazio e sobre o futuro
-          </span>
-        </span>
-      </RouterLink>
-    </div>
-
-    <!-- Pensamentos do Overworld -->
-    <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <ThoughtBlock
-        v-for="(thought, index) in overworld"
-        :key="thought.id"
-        :thought="thought"
-        :index="index"
-      />
-    </div>
-  </section>
+        Overworld
+      </h2>
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ThoughtBlock
+          v-for="(thought, index) in overworld"
+          :key="thought.id"
+          :thought="thought"
+          :index="index"
+        />
+      </div>
+    </section>
+  </div>
 </template>
