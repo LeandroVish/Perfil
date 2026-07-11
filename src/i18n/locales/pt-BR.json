@@ -1,0 +1,46 @@
+{
+  "intro": {
+    "welcome": "Olá, Seja bem-vindo!",
+    "about": "Isso é um pouco mais de mim"
+  },
+  "nav": {
+    "home": "Início",
+    "about": "Sobre",
+    "projects": "Projetos",
+    "thoughts": "Pensamentos",
+    "contact": "Contato"
+  },
+  "home": {
+    "greeting": "Olá, eu sou",
+    "cta": "Ver pensamentos",
+    "contact": "Entrar em contato",
+    "aboutTitle": "Um pouco sobre mim",
+    "galleryTitle": "Galeria",
+    "gallerySubtitle": "Alguns momentos que gosto de compartilhar",
+    "interestsTitle": "Meus gostos",
+    "interestsSubtitle": "Música, filmes, séries e outras coisas que curto"
+  },
+  "about": {
+    "title": "Sobre mim",
+    "skills": "Habilidades",
+    "experience": "Experiência"
+  },
+  "projects": {
+    "title": "Projetos",
+    "featured": "Destaques",
+    "viewProject": "Ver projeto",
+    "viewRepo": "Repositório"
+  },
+  "contact": {
+    "title": "Contato",
+    "subtitle": "Vamos conversar? Estou sempre aberto a novas oportunidades e colaborações.",
+    "sendEmail": "Enviar e-mail"
+  },
+  "footer": {
+    "builtWith": "Feito com Vue.js"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "back": "Voltar ao início"
+  }
+}

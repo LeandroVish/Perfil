@@ -1,0 +1,46 @@
+{
+  "intro": {
+    "welcome": "Hello, Welcome!",
+    "about": "This is a bit more about me"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "projects": "Projects",
+    "thoughts": "Thoughts",
+    "contact": "Contact"
+  },
+  "home": {
+    "greeting": "Hi, I'm",
+    "cta": "View thoughts",
+    "contact": "Get in touch",
+    "aboutTitle": "A bit about me",
+    "galleryTitle": "Gallery",
+    "gallerySubtitle": "A few moments I like to share",
+    "interestsTitle": "My tastes",
+    "interestsSubtitle": "Music, movies, shows and other things I enjoy"
+  },
+  "about": {
+    "title": "About me",
+    "skills": "Skills",
+    "experience": "Experience"
+  },
+  "projects": {
+    "title": "Projects",
+    "featured": "Featured",
+    "viewProject": "View project",
+    "viewRepo": "Repository"
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Let's talk? I'm always open to new opportunities and collaborations.",
+    "sendEmail": "Send email"
+  },
+  "footer": {
+    "builtWith": "Built with Vue.js"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}
