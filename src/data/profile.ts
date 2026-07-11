@@ -6,11 +6,13 @@ export const profile: Profile = {
   tagline: 'Construindo experiências digitais com propósito',
   bio: 'Apaixonado por tecnologia, design e código limpo. Este é o meu espaço na web — um perfil personalizado para compartilhar quem sou, o que faço e o que estou construindo.',
   location: 'Brasil',
-  email: 'seu@email.com',
+  email: 'leandrogustavosantos.info@gmail.com',
   socials: [
-  { id: 'github', label: 'GitHub', url: 'https://github.com', icon: 'github' },
-  { id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com', icon: 'linkedin' },
-  { id: 'email', label: 'E-mail', url: 'mailto:seu@email.com', icon: 'mail' },
+  { id: 'github', label: 'GitHub', url: 'https://github.com/LeandroVish', icon: 'github' },
+  { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/leandro_vish', icon: 'instagram' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/in/leandro-gustavo-baa1402b6', icon: 'linkedin' },
+  { id: 'whatsapp', label: 'WhatsApp', url: 'https://wa.link/yo6fyf', icon: 'whatsapp' },
+  { id: 'email', label: 'E-mail', url: 'mailto:leandrogustavosantos.info@gmail.com', icon: 'mail' },
   ],
   skills: [
   { id: 'vue', name: 'Vue.js', level: 90, category: 'frontend' },
@@ -116,4 +118,13 @@ export const profile: Profile = {
   { label: 'música_codando', value: 'lo-fi & rock' },
   ],
   stack: ['Vue 3', 'TypeScript', 'Vite', 'Tailwind CSS', 'Node.js', 'Pinia'],
+  contact: {
+    responseTime: '1–2 dias úteis',
+    openTo: [
+      'Colaborações em projetos',
+      'Oportunidades de trabalho',
+      'Troca de ideias e feedback',
+      'Parcerias e side projects',
+    ],
+  },
 }

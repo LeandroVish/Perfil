@@ -21,7 +21,7 @@ const year = new Date().getFullYear()
           :href="social.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-sm text-muted transition-colors hover:text-primary"
+          class="link-underline text-sm text-muted transition-colors hover:text-primary"
         >
           {{ social.label }}
         </a>

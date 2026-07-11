@@ -42,18 +42,19 @@ useIntervalFn(() => {
     @mouseleave="isPaused = false"
   >
     <div
-      class="flex transition-transform duration-700 ease-out"
+      class="flex transition-transform duration-700 [transition-timing-function:var(--ease-out-soft)]"
       :style="{ transform: `translateX(-${current * 100}%)` }"
     >
       <figure
-        v-for="photo in photos"
+        v-for="(photo, index) in photos"
         :key="photo.id"
-        class="relative aspect-[4/3] w-full shrink-0 sm:aspect-[16/9]"
+        class="relative aspect-[4/3] w-full shrink-0 overflow-hidden sm:aspect-[16/9]"
       >
         <img
           :src="photo.src"
           :alt="photo.alt"
-          class="h-full w-full object-cover"
+          class="h-full w-full object-cover transition-[transform,filter] duration-700 [transition-timing-function:var(--ease-out-soft)] will-change-transform motion-reduce:transition-none"
+          :class="index === current ? 'scale-100 blur-0' : 'scale-105 blur-[6px]'"
           loading="lazy"
         />
         <figcaption

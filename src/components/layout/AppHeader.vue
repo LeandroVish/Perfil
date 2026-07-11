@@ -40,8 +40,12 @@ function closeMenu() {
 
 <template>
   <header
-    class="sticky top-0 z-50 border-b transition-all duration-300"
-    :class="isScrolled ? 'border-border bg-background/80 backdrop-blur-lg' : 'border-transparent bg-transparent'"
+    class="sticky top-0 z-50 border-b [transition-timing-function:var(--ease-out-soft)] transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500"
+    :class="
+      isScrolled
+        ? 'border-border/70 bg-background/70 shadow-[0_1px_20px_-12px_rgba(0,0,0,0.5)] backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-background/60'
+        : 'border-transparent bg-transparent'
+    "
   >
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
       <RouterLink

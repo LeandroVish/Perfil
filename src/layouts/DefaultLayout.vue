@@ -3,17 +3,30 @@ import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import LiveBackground from '@/components/visual/LiveBackground.vue'
+import MouseGlow from '@/components/visual/MouseGlow.vue'
 
 const route = useRoute()
 
-const themeClass = computed(() => {
+const activeTheme = computed(() => {
   const theme = route.meta.theme
-  return typeof theme === 'string' && theme !== 'default' ? `theme-${theme}` : ''
+  return typeof theme === 'string' ? theme : 'default'
 })
+
+const themeClass = computed(() =>
+  activeTheme.value !== 'default' ? `theme-${activeTheme.value}` : '',
+)
+
+// Fundo vivo + glow só no tema padrão (preserva a identidade das rotas temáticas).
+const showAmbient = computed(() => activeTheme.value === 'default')
 </script>
 
 <template>
   <div class="themed-root flex min-h-dvh flex-col bg-background font-sans text-foreground" :class="themeClass">
+    <template v-if="showAmbient">
+      <LiveBackground />
+      <MouseGlow />
+    </template>
     <AppHeader />
     <main class="flex-1">
       <RouterView v-slot="{ Component }">

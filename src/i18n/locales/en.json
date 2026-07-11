@@ -1,8 +1,4 @@
 {
-  "intro": {
-    "welcome": "Hello, Welcome!",
-    "about": "This is a bit more about me"
-  },
   "nav": {
     "home": "Home",
     "about": "About",
@@ -33,8 +29,23 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Let's talk? I'm always open to new opportunities and collaborations.",
-    "sendEmail": "Send email"
+    "subtitle": "Let's talk? I'm always open to new opportunities, ideas and collaborations.",
+    "sendEmail": "Send email",
+    "availability": "Available to chat",
+    "responseTime": "Response time",
+    "location": "Location",
+    "email": "Email",
+    "socials": "Social links",
+    "openTo": "Open to",
+    "copyEmail": "Copy email",
+    "copied": "Copied!",
+    "writeMessage": "Write a message",
+    "formName": "Your name",
+    "formSubject": "Subject",
+    "formMessage": "Your message",
+    "formSend": "Send message",
+    "formHint": "Opens your email client with the message ready.",
+    "visit": "Visit"
   },
   "footer": {
     "builtWith": "Built with Vue.js"

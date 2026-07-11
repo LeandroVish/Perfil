@@ -35,7 +35,7 @@ function iconFor(name: string): Component {
     <article
       v-for="(category, index) in categories"
       :key="category.id"
-      class="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+      class="shimmer group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-sm transition-[transform,box-shadow,border-color] duration-300 [transition-timing-function:var(--ease-out-soft)] hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
       v-motion
       :initial="{ opacity: 0, y: 20 }"
       :visible-once="{ opacity: 1, y: 0, transition: { delay: index * 80 } }"

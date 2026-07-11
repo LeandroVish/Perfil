@@ -54,6 +54,11 @@ export interface FunFact {
   value: string
 }
 
+export interface ContactInfo {
+  responseTime: string
+  openTo: string[]
+}
+
 export interface Profile {
   name: string
   title: string
@@ -71,4 +76,5 @@ export interface Profile {
   currentFocus: string[]
   funFacts: FunFact[]
   stack: string[]
+  contact: ContactInfo
 }
