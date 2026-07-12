@@ -62,8 +62,8 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
-  const title = typeof to.meta.title === 'string' ? to.meta.title : 'Perfil'
-  document.title = `${title} | Perfil`
+  const title = typeof to.meta.title === 'string' ? to.meta.title : 'Portfólio'
+  document.title = `${title} | Portfólio`
 })
 
 export default router

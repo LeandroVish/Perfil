@@ -2,7 +2,6 @@
   "nav": {
     "home": "Início",
     "about": "Sobre",
-    "projects": "Projetos",
     "thoughts": "Pensamentos",
     "contact": "Contato"
   },
@@ -22,17 +21,6 @@
     "watchTrailer": "Ver trailer",
     "listen": "Ouvir no Spotify"
   },
-  "about": {
-    "title": "Sobre mim",
-    "skills": "Habilidades",
-    "experience": "Experiência"
-  },
-  "projects": {
-    "title": "Projetos",
-    "featured": "Destaques",
-    "viewProject": "Ver projeto",
-    "viewRepo": "Repositório"
-  },
   "contact": {
     "title": "Contato",
     "subtitle": "Vamos conversar? Estou sempre aberto a novas oportunidades, ideias e colaborações.",
@@ -45,13 +33,6 @@
     "openTo": "Estou aberto a",
     "copyEmail": "Copiar e-mail",
     "copied": "Copiado!",
-    "writeMessage": "Escrever uma mensagem",
-    "formName": "Seu nome",
-    "formSubject": "Assunto",
-    "formMessage": "Sua mensagem",
-    "formSend": "Enviar mensagem",
-    "formHint": "Abre seu cliente de e-mail com a mensagem pronta.",
-    "sentBy": "Enviado por",
     "visit": "Visitar"
   },
   "footer": {
@@ -86,43 +67,5 @@
       "Com café incluído!",
       "Cuidado com os Creepers!"
     ]
-  },
-  "terminal": {
-    "welcome": "Bem-vindo ao terminal de {name}. (v1.0)",
-    "hint": "Digite 'help' para ver os comandos. Experimente 'cd pensamentos'.",
-    "footer": "Terminal interativo — clique e digite",
-    "path": "~/sobre-mim",
-    "available": "Comandos disponíveis:",
-    "tip": "Dica: use ↑/↓ para navegar no histórico e 'clear' para limpar.",
-    "notFound": "{cmd}: comando não encontrado. Digite 'help'.",
-    "cdEnter": "entrando em {dest}...",
-    "cdNotFound": "cd: {dest}: diretório não encontrado",
-    "sudo": "usuário não está no sudoers. Este incidente será reportado. 😏",
-    "labels": {
-      "user": "usuário",
-      "role": "cargo",
-      "local": "local",
-      "stack": "stack",
-      "hobbies": "gostos"
-    },
-    "desc": {
-      "help": "mostra a lista de comandos",
-      "whoami": "quem sou eu",
-      "sobre": "um resumo sobre mim",
-      "skills": "minhas habilidades",
-      "exp": "minha experiência",
-      "foco": "no que estou focado agora",
-      "gostos": "música, filmes, jogos...",
-      "redes": "minhas redes sociais",
-      "funfacts": "curiosidades",
-      "stack": "minha stack",
-      "neofetch": "ficha do sistema",
-      "ls": "lista os \"arquivos\"",
-      "date": "data e hora atuais",
-      "echo": "repete um texto",
-      "cd": "navega (ex: cd pensamentos)",
-      "sudo": "tentativa nobre",
-      "clear": "limpa a tela"
-    }
   }
 }
