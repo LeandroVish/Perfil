@@ -24,7 +24,7 @@ const router = createRouter({
           path: 'sobre',
           name: 'about',
           component: () => import('@/pages/AboutPage.vue'),
-          meta: { title: 'Sobre', theme: 'terminal' },
+          meta: { title: 'Sobre', theme: 'default' },
         },
         {
           path: 'pensamentos',

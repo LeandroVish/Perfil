@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, Clock, Copy, ExternalLink, Mail, MapPin, MessageCircle, Send } from '@lucide/vue'
+import { Check, Clock, Copy, ExternalLink, Mail, MapPin, Send } from '@lucide/vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useProfileStore } from '@/stores/profile'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -10,10 +10,9 @@ import BrandIcon from '@/components/ui/BrandIcon.vue'
 const { t } = useI18n()
 const { profile } = useProfileStore()
 
-usePageMeta(t('contact.title'))
+usePageMeta(() => t('contact.title'))
 
 const copied = ref(false)
-const form = ref({ name: '', subject: '', message: '' })
 
 async function copyEmail() {
   try {
@@ -23,25 +22,6 @@ async function copyEmail() {
   } catch {
     /* fallback silencioso */
   }
-}
-
-function sendMessage() {
-  const { name, subject, message } = form.value
-  const body = [
-    message,
-    '',
-    '—',
-    name ? `Enviado por: ${name}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n')
-
-  const params = new URLSearchParams()
-  if (subject) params.set('subject', subject)
-  if (body) params.set('body', body)
-
-  const qs = params.toString()
-  window.location.href = `mailto:${profile.email}${qs ? `?${qs}` : ''}`
 }
 </script>
 
@@ -112,15 +92,13 @@ function sendMessage() {
         </div>
       </div>
 
-      <div class="mt-10 grid gap-8 lg:grid-cols-5">
-        <!-- Coluna esquerda: e-mail + redes -->
-        <div class="space-y-6 lg:col-span-2">
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
           <!-- Card de e-mail -->
           <article
-            class="rounded-2xl border border-border bg-surface p-6 shadow-sm"
+            class="rounded-2xl border border-border bg-surface p-6 shadow-sm lg:col-span-2"
             v-motion
-            :initial="{ opacity: 0, x: -16 }"
-            :enter="{ opacity: 1, x: 0, transition: { delay: 150 } }"
+            :initial="{ opacity: 0, y: 16 }"
+            :enter="{ opacity: 1, y: 0, transition: { delay: 150 } }"
           >
             <div class="flex items-center gap-3">
               <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-white">
@@ -198,73 +176,6 @@ function sendMessage() {
               </li>
             </ul>
           </article>
-        </div>
-
-        <!-- Coluna direita: formulário -->
-        <article
-          class="rounded-2xl border border-border bg-surface p-6 shadow-sm lg:col-span-3"
-          v-motion
-          :initial="{ opacity: 0, x: 16 }"
-          :enter="{ opacity: 1, x: 0, transition: { delay: 200 } }"
-        >
-          <div class="mb-6 flex items-center gap-3">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-              <MessageCircle :size="20" />
-            </span>
-            <h2 class="text-lg font-semibold text-foreground">{{ t('contact.writeMessage') }}</h2>
-          </div>
-
-          <form class="space-y-4" @submit.prevent="sendMessage">
-            <div>
-              <label for="contact-name" class="mb-1.5 block text-sm font-medium text-foreground">
-                {{ t('contact.formName') }}
-              </label>
-              <input
-                id="contact-name"
-                v-model="form.name"
-                type="text"
-                autocomplete="name"
-                class="w-full rounded-xl border border-border bg-surface-elevated px-4 py-2.5 text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                :placeholder="t('contact.formName')"
-              />
-            </div>
-
-            <div>
-              <label for="contact-subject" class="mb-1.5 block text-sm font-medium text-foreground">
-                {{ t('contact.formSubject') }}
-              </label>
-              <input
-                id="contact-subject"
-                v-model="form.subject"
-                type="text"
-                class="w-full rounded-xl border border-border bg-surface-elevated px-4 py-2.5 text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                :placeholder="t('contact.formSubject')"
-              />
-            </div>
-
-            <div>
-              <label for="contact-message" class="mb-1.5 block text-sm font-medium text-foreground">
-                {{ t('contact.formMessage') }}
-              </label>
-              <textarea
-                id="contact-message"
-                v-model="form.message"
-                rows="6"
-                required
-                class="w-full resize-y rounded-xl border border-border bg-surface-elevated px-4 py-2.5 text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                :placeholder="t('contact.formMessage')"
-              />
-            </div>
-
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p class="text-xs text-muted">{{ t('contact.formHint') }}</p>
-              <BaseButton type="submit" size="lg">
-                <Send :size="16" />
-                {{ t('contact.formSend') }}
-              </BaseButton>
-            </div>
-          </form>
-        </article>
       </div>
     </section>
   </div>

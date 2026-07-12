@@ -8,6 +8,8 @@
   },
   "home": {
     "greeting": "Hi, I'm",
+    "roleAlt1": "Tech enthusiast",
+    "roleAlt2": "Always learning",
     "cta": "View thoughts",
     "contact": "Get in touch",
     "aboutTitle": "A bit about me",
@@ -15,6 +17,10 @@
     "gallerySubtitle": "A few moments I like to share",
     "interestsTitle": "My tastes",
     "interestsSubtitle": "Music, movies, shows and other things I enjoy"
+  },
+  "interests": {
+    "watchTrailer": "Watch trailer",
+    "listen": "Listen on Spotify"
   },
   "about": {
     "title": "About me",
@@ -45,6 +51,7 @@
     "formMessage": "Your message",
     "formSend": "Send message",
     "formHint": "Opens your email client with the message ready.",
+    "sentBy": "Sent by",
     "visit": "Visit"
   },
   "footer": {
@@ -53,5 +60,69 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "meta": {
+    "about": "About",
+    "thoughts": "Thoughts",
+    "nether": "Nether",
+    "end": "The End"
+  },
+  "thoughts": {
+    "edition": "PERSONAL EDITION",
+    "overworldBtn": "Overworld — Thoughts",
+    "netherBtn": "Go to the Nether",
+    "endBtn": "Go to The End",
+    "aboutBtn": "About",
+    "homeBtn": "Home",
+    "versionBy": "v1.0 — {name}'s Portfolio",
+    "overworld": "Overworld",
+    "count": "thoughts",
+    "backToOverworld": "Back to the Overworld",
+    "netherIntro": "Here live the thoughts born in the heat of the moment — pressure, deadlines and the chaos that teaches.",
+    "endIntro": "In the silence of the void, ideas about purpose, endings and new beginnings find room to grow.",
+    "splashes": [
+      "Now with more ideas!",
+      "Handcrafted, block by block!",
+      "Coffee included!",
+      "Watch out for Creepers!"
+    ]
+  },
+  "terminal": {
+    "welcome": "Welcome to {name}'s terminal. (v1.0)",
+    "hint": "Type 'help' to see the commands. Try 'cd pensamentos'.",
+    "footer": "Interactive terminal — click and type",
+    "path": "~/about-me",
+    "available": "Available commands:",
+    "tip": "Tip: use ↑/↓ to browse history and 'clear' to clear.",
+    "notFound": "{cmd}: command not found. Type 'help'.",
+    "cdEnter": "entering {dest}...",
+    "cdNotFound": "cd: {dest}: no such directory",
+    "sudo": "user is not in the sudoers file. This incident will be reported. 😏",
+    "labels": {
+      "user": "user",
+      "role": "role",
+      "local": "location",
+      "stack": "stack",
+      "hobbies": "hobbies"
+    },
+    "desc": {
+      "help": "show the list of commands",
+      "whoami": "who am I",
+      "sobre": "a summary about me",
+      "skills": "my skills",
+      "exp": "my experience",
+      "foco": "what I'm focused on now",
+      "gostos": "music, movies, games...",
+      "redes": "my social links",
+      "funfacts": "fun facts",
+      "stack": "my stack",
+      "neofetch": "system info",
+      "ls": "list the \"files\"",
+      "date": "current date and time",
+      "echo": "repeat a text",
+      "cd": "navigate (e.g. cd pensamentos)",
+      "sudo": "a noble attempt",
+      "clear": "clear the screen"
+    }
   }
 }

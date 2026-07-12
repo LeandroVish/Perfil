@@ -2,6 +2,10 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterView } from 'vue-router'
 import IntroOverlay from '@/components/intro/IntroOverlay.vue'
+import { useThemeStore } from '@/stores/theme'
+
+// Instancia cedo para aplicar a preferência de tema salva no carregamento.
+useThemeStore()
 
 const showIntro = ref(true)
 const revealed = ref(false)
@@ -41,7 +45,6 @@ onBeforeUnmount(() => {
     opacity 0.9s ease,
     transform 1s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.9s ease;
-  will-change: opacity, transform, filter;
 }
 
 .stage--in {

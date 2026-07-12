@@ -1,333 +1,435 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, type Component } from 'vue'
+import { useI18n } from 'vue-i18n'
+import {
+  Calendar,
+  CircleDot,
+  GraduationCap,
+  Languages,
+  Layout,
+  MapPin,
+  Sparkles,
+  User,
+} from '@lucide/vue'
 import { usePageMeta } from '@/composables/usePageMeta'
-import { useProfileStore } from '@/stores/profile'
+import { getAbout } from '@/data/about'
+import SectionTitle from '@/components/ui/SectionTitle.vue'
+import BaseCard from '@/components/ui/BaseCard.vue'
+import AboutDivider from '@/components/about/AboutDivider.vue'
 
-const { profile } = useProfileStore()
-const router = useRouter()
+const { locale, t } = useI18n()
+const about = computed(() => getAbout(locale.value))
 
-usePageMeta('Sobre')
+usePageMeta(() => t('meta.about'))
 
-type Tone = 'cmd' | 'out' | 'muted' | 'accent' | 'primary' | 'error'
-
-interface Entry {
-  id: number
-  tone: Tone
-  text: string
+const statIcons: Record<string, Component> = {
+  user: User,
+  calendar: Calendar,
+  'map-pin': MapPin,
+  'graduation-cap': GraduationCap,
+  layout: Layout,
+  sparkles: Sparkles,
+  languages: Languages,
+  'circle-dot': CircleDot,
 }
-
-interface CommandResult {
-  lines?: { tone: Tone; text: string }[]
-  clear?: boolean
-  navigate?: string
-}
-
-const prompt = computed(() => `visitante@${profile.name.toLowerCase()}:~$`)
-const hobbies = computed(() => profile.interests.map((i) => i.label).join(', '))
-
-const entries = ref<Entry[]>([])
-const input = ref('')
-const history = ref<string[]>([])
-const histPos = ref(0)
-const bodyRef = ref<HTMLElement | null>(null)
-const inputRef = ref<HTMLInputElement | null>(null)
-let uid = 0
-
-function out(tone: Tone, text: string) {
-  return { tone, text }
-}
-
-const commands: Record<string, { desc: string; run: (args: string[]) => CommandResult }> = {
-  help: {
-    desc: 'mostra a lista de comandos',
-    run: () => ({
-      lines: [
-        out('primary', 'Comandos disponíveis:'),
-        ...Object.entries(commandMeta).map(([name, desc]) => out('out', `  ${name.padEnd(12)} ${desc}`)),
-        out('muted', "Dica: use ↑/↓ para navegar no histórico e 'clear' para limpar."),
-      ],
-    }),
-  },
-  whoami: {
-    desc: 'quem sou eu',
-    run: () => ({ lines: [out('out', `${profile.name} — ${profile.title}`)] }),
-  },
-  sobre: {
-    desc: 'um resumo sobre mim',
-    run: () => ({ lines: [out('out', profile.bio)] }),
-  },
-  skills: {
-    desc: 'minhas habilidades',
-    run: () => ({
-      lines: profile.skills.map((s) => {
-        const filled = Math.round(s.level / 10)
-        const bar = '█'.repeat(filled) + '░'.repeat(10 - filled)
-        return out('out', `${s.name.padEnd(16)} [${bar}] ${s.level}%`)
-      }),
-    }),
-  },
-  exp: {
-    desc: 'minha experiência',
-    run: () => ({
-      lines: profile.experience.map((e) =>
-        out('out', `[${e.period}] ${e.role} @ ${e.company} — ${e.description}`),
-      ),
-    }),
-  },
-  foco: {
-    desc: 'no que estou focado agora',
-    run: () => ({ lines: profile.currentFocus.map((f) => out('out', `→ ${f}`)) }),
-  },
-  gostos: {
-    desc: 'música, filmes, jogos...',
-    run: () => ({
-      lines: profile.interests.map((i) =>
-        out('out', `${i.label.padEnd(10)} ${i.items.map((it) => it.name).join(', ')}`),
-      ),
-    }),
-  },
-  redes: {
-    desc: 'minhas redes sociais',
-    run: () => ({ lines: profile.socials.map((s) => out('accent', `${s.label}: ${s.url}`)) }),
-  },
-  funfacts: {
-    desc: 'curiosidades',
-    run: () => ({ lines: profile.funFacts.map((f) => out('out', `${f.label} = ${f.value}`)) }),
-  },
-  stack: {
-    desc: 'minha stack',
-    run: () => ({ lines: [out('out', profile.stack.join('  ·  '))] }),
-  },
-  neofetch: {
-    desc: 'ficha do sistema',
-    run: () => ({
-      lines: [
-        out('primary', '   /\\_/\\'),
-        out('primary', '  ( ^.^ )   user:    ' + profile.name),
-        out('primary', '   > ^ <    role:    ' + profile.title),
-        out('out', '            local:   ' + profile.location),
-        out('out', '            stack:   ' + profile.stack.join(', ')),
-        out('out', '            hobbies: ' + hobbies.value),
-      ],
-    }),
-  },
-  ls: {
-    desc: 'lista os "arquivos"',
-    run: () => ({
-      lines: [
-        out('accent', 'sobre.txt   foco-atual.txt   experiencia.log'),
-        out('accent', 'skills/     redes/           gostos/'),
-      ],
-    }),
-  },
-  date: {
-    desc: 'data e hora atuais',
-    run: () => ({ lines: [out('out', new Date().toLocaleString('pt-BR'))] }),
-  },
-  echo: {
-    desc: 'repete um texto',
-    run: (args) => ({ lines: [out('out', args.join(' '))] }),
-  },
-  cd: {
-    desc: 'navega (ex: cd pensamentos)',
-    run: (args) => {
-      const dest = (args[0] ?? '').toLowerCase().replace(/\/$/, '')
-      const routes: Record<string, string> = {
-        '': '/',
-        '~': '/',
-        '/': '/',
-        pensamentos: '/pensamentos',
-        nether: '/pensamentos/nether',
-        end: '/pensamentos/the-end',
-        'the-end': '/pensamentos/the-end',
-        contato: '/contato',
-        home: '/',
-        inicio: '/',
-      }
-      if (dest in routes) {
-        return { lines: [out('muted', `entrando em ${dest || '~'}...`)], navigate: routes[dest] }
-      }
-      return { lines: [out('error', `cd: ${dest}: diretório não encontrado`)] }
-    },
-  },
-  sudo: {
-    desc: 'tentativa nobre',
-    run: () => ({ lines: [out('error', 'usuário não está no sudoers. Este incidente será reportado. 😏')] }),
-  },
-  clear: {
-    desc: 'limpa a tela',
-    run: () => ({ clear: true }),
-  },
-}
-
-const aliases: Record<string, string> = {
-  about: 'sobre',
-  experiencia: 'exp',
-  focus: 'foco',
-  interests: 'gostos',
-  socials: 'redes',
-  cls: 'clear',
-}
-
-const commandMeta: Record<string, string> = Object.fromEntries(
-  Object.entries(commands).map(([name, c]) => [name, c.desc]),
-)
-
-function push(tone: Tone, text: string) {
-  entries.value.push({ id: uid++, tone, text })
-}
-
-function runLine(raw: string) {
-  const line = raw.trim()
-  push('cmd', line)
-
-  if (!line) return
-
-  history.value.push(line)
-  histPos.value = history.value.length
-
-  const [name, ...args] = line.split(/\s+/)
-  const key = aliases[name.toLowerCase()] ?? name.toLowerCase()
-  const command = commands[key]
-
-  if (!command) {
-    push('error', `${name}: comando não encontrado. Digite 'help'.`)
-    return
-  }
-
-  const result = command.run(args)
-
-  if (result.clear) {
-    entries.value = []
-    return
-  }
-
-  result.lines?.forEach((l) => push(l.tone, l.text))
-
-  if (result.navigate) {
-    const path = result.navigate
-    window.setTimeout(() => router.push(path), 500)
-  }
-}
-
-function onSubmit() {
-  runLine(input.value)
-  input.value = ''
-}
-
-function onArrowUp() {
-  if (!history.value.length) return
-  histPos.value = Math.max(0, histPos.value - 1)
-  input.value = history.value[histPos.value] ?? ''
-}
-
-function onArrowDown() {
-  if (!history.value.length) return
-  histPos.value = Math.min(history.value.length, histPos.value + 1)
-  input.value = history.value[histPos.value] ?? ''
-}
-
-function focusInput() {
-  inputRef.value?.focus()
-}
-
-const toneClass: Record<Tone, string> = {
-  cmd: 'text-foreground',
-  out: 'text-muted',
-  muted: 'text-muted/70',
-  accent: 'text-accent',
-  primary: 'text-primary',
-  error: 'text-red-400',
-}
-
-watch(
-  () => entries.value.length,
-  () => {
-    nextTick(() => {
-      if (bodyRef.value) bodyRef.value.scrollTop = bodyRef.value.scrollHeight
-    })
-  },
-)
-
-onMounted(() => {
-  push('muted', `Bem-vindo ao terminal de ${profile.name}. (v1.0)`)
-  runLine('neofetch')
-  push('muted', "Digite 'help' para ver os comandos. Experimente 'cd pensamentos'.")
-  focusInput()
-})
 </script>
 
 <template>
-  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-    <div
-      class="overflow-hidden rounded-xl border border-border bg-surface shadow-2xl"
-      v-motion
-      :initial="{ opacity: 0, y: 20 }"
-      :enter="{ opacity: 1, y: 0 }"
-    >
-      <!-- Barra superior -->
-      <div class="flex items-center gap-2 border-b border-border bg-surface-elevated px-4 py-3">
-        <span class="h-3 w-3 rounded-full bg-red-500" />
-        <span class="h-3 w-3 rounded-full bg-yellow-500" />
-        <span class="h-3 w-3 rounded-full bg-green-500" />
-        <span class="ml-3 text-xs text-muted">{{ prompt }} ~/sobre-mim</span>
-      </div>
-
-      <!-- Corpo do terminal -->
-      <div
-        ref="bodyRef"
-        class="h-[60vh] cursor-text space-y-1 overflow-y-auto p-5 text-sm leading-relaxed sm:p-6 sm:text-base"
-        @click="focusInput"
+  <div class="about-page">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <!-- Hero -->
+    <header v-reveal class="about-hero pb-6 pt-16 text-center sm:pt-24 sm:pb-10">
+      <p data-reveal-item class="mb-3 text-sm font-medium uppercase tracking-widest text-primary">
+        {{ about.hero.tagline }}
+      </p>
+      <h1
+        data-reveal-item
+        class="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl"
       >
-        <TransitionGroup name="term">
-          <p
-            v-for="entry in entries"
-            :key="entry.id"
-            class="whitespace-pre-wrap break-words"
-            :class="toneClass[entry.tone]"
-          >
-            <template v-if="entry.tone === 'cmd'">
-              <span class="text-accent">{{ prompt }}</span>
-              <span class="ml-2 text-foreground">{{ entry.text }}</span>
-            </template>
-            <template v-else>{{ entry.text }}</template>
-          </p>
-        </TransitionGroup>
-
-        <!-- Linha de entrada -->
-        <form class="flex items-center gap-2" @submit.prevent="onSubmit">
-          <span class="shrink-0 text-accent">{{ prompt }}</span>
-          <input
-            ref="inputRef"
-            v-model="input"
-            type="text"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            class="w-full flex-1 border-none bg-transparent text-foreground caret-primary outline-none"
-            @keydown.up.prevent="onArrowUp"
-            @keydown.down.prevent="onArrowDown"
-          />
-        </form>
+        {{ about.hero.name }}
+      </h1>
+      <div data-reveal-item class="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <span class="about-pill">{{ about.hero.age }}</span>
+        <span class="about-pill">{{ about.hero.course }}</span>
       </div>
-    </div>
+    </header>
 
-    <p class="mt-3 text-center text-xs text-muted">
-      Terminal interativo — clique e digite <span class="text-accent">help</span>.
-    </p>
-  </section>
+    <!-- Seção 1: Quem sou eu -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.intro.title" />
+      <div class="space-y-5">
+        <p
+          v-for="(paragraph, i) in about.intro.paragraphs"
+          :key="i"
+          data-reveal-item
+          class="max-w-3xl text-lg leading-relaxed text-muted"
+        >
+          {{ paragraph }}
+        </p>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 2: Minha personalidade -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.personality.title" />
+      <div class="space-y-5">
+        <p
+          v-for="(paragraph, i) in about.personality.paragraphs"
+          :key="i"
+          data-reveal-item
+          class="max-w-3xl text-lg leading-relaxed text-muted"
+        >
+          {{ paragraph }}
+        </p>
+        <blockquote data-reveal-item class="about-quote">
+          <p>{{ about.personality.quote }}</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 3: Além do código -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.outsideCode.title" :subtitle="about.outsideCode.subtitle" />
+      <div class="grid gap-5 sm:grid-cols-2">
+        <BaseCard
+          v-for="hobby in about.outsideCode.hobbies"
+          :key="hobby.title"
+          data-reveal-item
+          hover
+          class="!p-5"
+        >
+          <div class="flex items-start gap-4">
+            <span class="about-emoji" aria-hidden="true">{{ hobby.emoji }}</span>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-lg font-semibold text-foreground">{{ hobby.title }}</h3>
+              <p
+                v-for="(line, i) in hobby.lines"
+                :key="`l-${i}`"
+                class="mt-1.5 text-sm leading-relaxed text-muted"
+              >
+                {{ line }}
+              </p>
+              <p v-if="hobby.highlight" class="mt-2 text-sm font-medium text-primary">
+                {{ hobby.highlight }}
+              </p>
+              <ul v-if="hobby.bullets?.length" class="mt-2 space-y-1">
+                <li
+                  v-for="(bullet, i) in hobby.bullets"
+                  :key="`b-${i}`"
+                  class="text-sm text-muted before:mr-2 before:text-primary before:content-['·']"
+                >
+                  {{ bullet }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </BaseCard>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 4: Linha do tempo -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.timeline.title" :subtitle="about.timeline.subtitle" />
+      <ol class="about-timeline mx-auto max-w-xl">
+        <li
+          v-for="(step, i) in about.timeline.steps"
+          :key="step"
+          data-reveal-item
+          class="about-timeline__item"
+          :class="{ 'is-last': i === about.timeline.steps.length - 1 }"
+        >
+          <span class="about-timeline__dot" />
+          <span class="about-timeline__text">{{ step }}</span>
+        </li>
+      </ol>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 5: Estatísticas -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.stats.title" />
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <article
+          v-for="stat in about.stats.items"
+          :key="stat.key"
+          data-reveal-item
+          class="about-stat-card"
+        >
+          <span class="about-stat-card__icon">
+            <component :is="statIcons[stat.icon] ?? User" :size="18" :stroke-width="2" />
+          </span>
+          <p class="text-xs font-medium uppercase tracking-wider text-muted">{{ stat.label }}</p>
+          <p class="mt-1 text-sm font-medium leading-snug text-foreground">{{ stat.value }}</p>
+        </article>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 6: Curiosidades -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.curiosities.title" />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <article
+          v-for="(item, i) in about.curiosities.items"
+          :key="i"
+          data-reveal-item
+          class="about-curiosity"
+        >
+          <span class="text-xl" aria-hidden="true">{{ item.emoji }}</span>
+          <p class="text-sm leading-relaxed text-muted">{{ item.text }}</p>
+        </article>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 7: Valores -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.values.title" :subtitle="about.values.subtitle" />
+      <div class="flex flex-wrap gap-3">
+        <span
+          v-for="value in about.values.items"
+          :key="value"
+          data-reveal-item
+          class="about-value-chip"
+        >
+          {{ value }}
+        </span>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 8: Tecnologias -->
+    <section v-reveal class="pb-4">
+      <SectionTitle :title="about.tech.title" :subtitle="about.tech.subtitle" />
+      <div class="grid gap-5 sm:grid-cols-2">
+        <BaseCard
+          v-for="cat in about.tech.categories"
+          :key="cat.name"
+          data-reveal-item
+          hover
+          class="!p-5"
+        >
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-primary">{{ cat.name }}</h3>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span v-for="tech in cat.items" :key="tech" class="about-tech-chip">
+              {{ tech }}
+            </span>
+          </div>
+        </BaseCard>
+      </div>
+    </section>
+
+    <AboutDivider />
+
+    <!-- Seção 9: Objetivos -->
+    <section v-reveal class="pb-24 sm:pb-28">
+      <SectionTitle :title="about.goals.title" />
+      <div class="mx-auto max-w-3xl space-y-5">
+        <p
+          v-for="(paragraph, i) in about.goals.paragraphs"
+          :key="i"
+          data-reveal-item
+          class="text-lg leading-relaxed text-muted"
+        >
+          {{ paragraph }}
+        </p>
+      </div>
+    </section>
+  </div>
+  </div>
 </template>
 
 <style scoped>
-.term-enter-active {
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s ease;
+.about-page {
+  position: relative;
+  overflow: hidden;
 }
 
-.term-enter-from {
-  opacity: 0;
-  transform: translateX(-6px);
+.about-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--color-primary) 25%, var(--color-border));
+  background: color-mix(in oklch, var(--color-primary) 8%, var(--color-surface));
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-foreground);
+}
+
+.about-quote {
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  border-left: 3px solid var(--color-primary);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface));
+  padding: 1.25rem 1.5rem;
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--color-foreground);
+  box-shadow: 0 4px 20px -12px color-mix(in oklch, var(--color-primary) 40%, transparent);
+}
+
+.about-emoji {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  background: color-mix(in oklch, var(--color-primary) 10%, var(--color-surface-elevated));
+  font-size: 1.35rem;
+}
+
+/* Timeline */
+.about-timeline {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.about-timeline__item {
+  position: relative;
+  padding-bottom: 2rem;
+}
+
+.about-timeline__item.is-last {
+  padding-bottom: 0;
+}
+
+.about-timeline__item:not(.is-last)::before {
+  content: '';
+  position: absolute;
+  left: -1.22rem;
+  top: 1.1rem;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--color-primary) 50%, transparent),
+    color-mix(in oklch, var(--color-border) 60%, transparent)
+  );
+}
+
+.about-timeline__dot {
+  position: absolute;
+  left: -1.75rem;
+  top: 0.35rem;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-primary);
+  background: var(--color-background);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--color-primary) 45%, transparent);
+}
+
+.about-timeline__item.is-last .about-timeline__dot {
+  background: var(--color-primary);
+}
+
+.about-timeline__text {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-foreground);
+}
+
+.about-timeline__item.is-last .about-timeline__text {
+  color: var(--color-primary);
+  font-style: italic;
+}
+
+/* Stats */
+.about-stat-card {
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  background: color-mix(in oklch, var(--color-surface) 90%, transparent);
+  padding: 1.15rem;
+  transition:
+    transform 0.35s var(--ease-out-soft),
+    border-color 0.35s ease;
+}
+
+.about-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--color-primary) 25%, var(--color-border));
+}
+
+.about-stat-card__icon {
+  display: inline-flex;
+  margin-bottom: 0.65rem;
+  color: var(--color-primary);
+}
+
+/* Curiosidades */
+.about-curiosity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 1rem 1.15rem;
+  transition: border-color 0.3s ease;
+}
+
+.about-curiosity:hover {
+  border-color: color-mix(in oklch, var(--color-primary) 22%, var(--color-border));
+}
+
+/* Valores */
+.about-value-chip {
+  display: inline-flex;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-foreground);
+  transition:
+    transform 0.3s var(--ease-out-soft),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.about-value-chip:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--color-primary) 35%, var(--color-border));
+  background: color-mix(in oklch, var(--color-primary) 6%, var(--color-surface));
+}
+
+/* Tech chips */
+.about-tech-chip {
+  display: inline-flex;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-foreground);
+  transition: border-color 0.25s ease;
+}
+
+.about-tech-chip:hover {
+  border-color: color-mix(in oklch, var(--color-primary) 30%, var(--color-border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-stat-card:hover,
+  .about-value-chip:hover {
+    transform: none;
+  }
 }
 </style>

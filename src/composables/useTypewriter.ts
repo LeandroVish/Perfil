@@ -1,5 +1,5 @@
-import { onBeforeUnmount, ref, watch } from 'vue'
-import type { Ref } from 'vue'
+import { onBeforeUnmount, ref, toValue, watch } from 'vue'
+import type { MaybeRefOrGetter, Ref } from 'vue'
 
 interface TypewriterOptions {
   typeSpeed?: number
@@ -8,7 +8,10 @@ interface TypewriterOptions {
   loop?: boolean
 }
 
-export function useTypewriter(words: string[], options: TypewriterOptions = {}) {
+export function useTypewriter(
+  words: MaybeRefOrGetter<string[]>,
+  options: TypewriterOptions = {},
+) {
   const { typeSpeed = 90, deleteSpeed = 45, pause = 1400, loop = true } = options
 
   const output: Ref<string> = ref('')
@@ -18,14 +21,15 @@ export function useTypewriter(words: string[], options: TypewriterOptions = {}) 
   let timer: ReturnType<typeof setTimeout> | undefined
 
   function tick() {
-    const word = words[wordIndex] ?? ''
+    const list = toValue(words)
+    const word = list[wordIndex] ?? ''
 
     if (!deleting) {
       output.value = word.slice(0, charIndex + 1)
       charIndex++
 
       if (charIndex === word.length) {
-        if (!loop && wordIndex === words.length - 1) return
+        if (!loop && wordIndex === list.length - 1) return
         deleting = true
         timer = setTimeout(tick, pause)
         return
@@ -36,7 +40,7 @@ export function useTypewriter(words: string[], options: TypewriterOptions = {}) 
 
       if (charIndex === 0) {
         deleting = false
-        wordIndex = (wordIndex + 1) % words.length
+        wordIndex = (wordIndex + 1) % list.length
       }
     }
 
@@ -57,7 +61,7 @@ export function useTypewriter(words: string[], options: TypewriterOptions = {}) 
   }
 
   watch(
-    () => words.join('|'),
+    () => toValue(words).join('|'),
     () => start(),
     { immediate: true },
   )

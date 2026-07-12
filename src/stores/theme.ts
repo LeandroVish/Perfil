@@ -1,31 +1,30 @@
 import { defineStore } from 'pinia'
-import { useDark, usePreferredDark, useStorage } from '@vueuse/core'
-import { computed } from 'vue'
+import { usePreferredDark, useStorage } from '@vueuse/core'
+import { computed, watch } from 'vue'
+
+type Mode = 'light' | 'dark' | 'system'
 
 export const useThemeStore = defineStore('theme', () => {
   const preferredDark = usePreferredDark()
-  const stored = useStorage<'light' | 'dark' | 'system'>('theme-preference', 'system')
+  const mode = useStorage<Mode>('theme-preference', 'system')
 
-  const isDark = useDark({
-    selector: 'html',
-    attribute: 'class',
-    valueDark: 'dark',
-    valueLight: '',
-    storageKey: null,
-    initialValue: preferredDark.value ? 'dark' : 'light',
-  })
+  const isDark = computed(() =>
+    mode.value === 'system' ? preferredDark.value : mode.value === 'dark',
+  )
 
-  const mode = computed(() => stored.value)
+  // Aplica a classe imediatamente e mantém sincronizada com a escolha salva.
+  watch(
+    isDark,
+    (dark) => {
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', dark)
+      }
+    },
+    { immediate: true },
+  )
 
-  function setMode(value: 'light' | 'dark' | 'system') {
-    stored.value = value
-
-    if (value === 'system') {
-      isDark.value = preferredDark.value
-      return
-    }
-
-    isDark.value = value === 'dark'
+  function setMode(value: Mode) {
+    mode.value = value
   }
 
   function toggle() {

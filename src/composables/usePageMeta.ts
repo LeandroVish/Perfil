@@ -1,16 +1,22 @@
 import { useHead } from '@unhead/vue'
-import { computed } from 'vue'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useProfileStore } from '@/stores/profile'
 
-export function usePageMeta(title?: string, description?: string) {
+export function usePageMeta(
+  title?: MaybeRefOrGetter<string | undefined>,
+  description?: MaybeRefOrGetter<string | undefined>,
+) {
   const { profile } = useProfileStore()
 
   useHead({
-    title: computed(() => (title ? `${title} | ${profile.name}` : profile.name)),
+    title: computed(() => {
+      const t = toValue(title)
+      return t ? `${t} | ${profile.name}` : profile.name
+    }),
     meta: [
       {
         name: 'description',
-        content: computed(() => description ?? profile.tagline),
+        content: computed(() => toValue(description) ?? profile.tagline),
       },
     ],
   })

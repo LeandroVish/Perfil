@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import MobileNav from '@/components/layout/MobileNav.vue'
 import LiveBackground from '@/components/visual/LiveBackground.vue'
 import MouseGlow from '@/components/visual/MouseGlow.vue'
 
@@ -35,7 +36,8 @@ const showAmbient = computed(() => activeTheme.value === 'default')
         </Transition>
       </RouterView>
     </main>
-    <AppFooter />
+    <AppFooter class="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0" />
+    <MobileNav />
   </div>
 </template>
 

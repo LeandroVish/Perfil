@@ -1,19 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MapPin, Mail } from '@lucide/vue'
 import { usePageMeta } from '@/composables/usePageMeta'
 import { useTypewriter } from '@/composables/useTypewriter'
 import { useProfileStore } from '@/stores/profile'
+import { getInterests } from '@/data/interests'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import SectionTitle from '@/components/ui/SectionTitle.vue'
 import PhotoCarousel from '@/components/home/PhotoCarousel.vue'
 import InterestsSection from '@/components/home/InterestsSection.vue'
+import InterestDetails from '@/components/home/InterestDetails.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { profile } = useProfileStore()
 
+const interests = computed(() => getInterests(locale.value))
+
 const { output: typed } = useTypewriter(
-  [profile.title, 'Entusiasta de tecnologia', 'Sempre aprendendo'],
+  () => [profile.title, t('home.roleAlt1'), t('home.roleAlt2')],
   { typeSpeed: 85, deleteSpeed: 40, pause: 1600 },
 )
 
@@ -77,9 +82,14 @@ usePageMeta()
       </section>
 
       <!-- Meus gostos -->
-      <section v-reveal class="pb-20">
+      <section v-reveal class="pb-16">
         <SectionTitle :title="t('home.interestsTitle')" :subtitle="t('home.interestsSubtitle')" />
-        <InterestsSection :categories="profile.interests" />
+        <InterestsSection :categories="interests" />
+      </section>
+
+      <!-- Detalhes de cada gosto (âncoras) -->
+      <section class="pb-24">
+        <InterestDetails :categories="interests" />
       </section>
     </div>
   </div>

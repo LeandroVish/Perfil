@@ -8,6 +8,8 @@
   },
   "home": {
     "greeting": "Olá, eu sou",
+    "roleAlt1": "Entusiasta de tecnologia",
+    "roleAlt2": "Sempre aprendendo",
     "cta": "Ver pensamentos",
     "contact": "Entrar em contato",
     "aboutTitle": "Um pouco sobre mim",
@@ -15,6 +17,10 @@
     "gallerySubtitle": "Alguns momentos que gosto de compartilhar",
     "interestsTitle": "Meus gostos",
     "interestsSubtitle": "Música, filmes, séries e outras coisas que curto"
+  },
+  "interests": {
+    "watchTrailer": "Ver trailer",
+    "listen": "Ouvir no Spotify"
   },
   "about": {
     "title": "Sobre mim",
@@ -45,6 +51,7 @@
     "formMessage": "Sua mensagem",
     "formSend": "Enviar mensagem",
     "formHint": "Abre seu cliente de e-mail com a mensagem pronta.",
+    "sentBy": "Enviado por",
     "visit": "Visitar"
   },
   "footer": {
@@ -53,5 +60,69 @@
   "notFound": {
     "title": "Página não encontrada",
     "back": "Voltar ao início"
+  },
+  "meta": {
+    "about": "Sobre",
+    "thoughts": "Pensamentos",
+    "nether": "Nether",
+    "end": "The End"
+  },
+  "thoughts": {
+    "edition": "EDIÇÃO PESSOAL",
+    "overworldBtn": "Overworld — Pensamentos",
+    "netherBtn": "Ir para o Nether",
+    "endBtn": "Ir para o The End",
+    "aboutBtn": "Sobre",
+    "homeBtn": "Início",
+    "versionBy": "v1.0 — Portfólio de {name}",
+    "overworld": "Overworld",
+    "count": "pensamentos",
+    "backToOverworld": "Voltar ao Overworld",
+    "netherIntro": "Aqui moram os pensamentos que nascem no calor do momento — pressão, prazos e o caos que ensina.",
+    "endIntro": "No silêncio do vazio, as ideias sobre propósito, fins e novos começos ganham espaço.",
+    "splashes": [
+      "Agora com mais ideias!",
+      "Feito à mão, bloco por bloco!",
+      "Com café incluído!",
+      "Cuidado com os Creepers!"
+    ]
+  },
+  "terminal": {
+    "welcome": "Bem-vindo ao terminal de {name}. (v1.0)",
+    "hint": "Digite 'help' para ver os comandos. Experimente 'cd pensamentos'.",
+    "footer": "Terminal interativo — clique e digite",
+    "path": "~/sobre-mim",
+    "available": "Comandos disponíveis:",
+    "tip": "Dica: use ↑/↓ para navegar no histórico e 'clear' para limpar.",
+    "notFound": "{cmd}: comando não encontrado. Digite 'help'.",
+    "cdEnter": "entrando em {dest}...",
+    "cdNotFound": "cd: {dest}: diretório não encontrado",
+    "sudo": "usuário não está no sudoers. Este incidente será reportado. 😏",
+    "labels": {
+      "user": "usuário",
+      "role": "cargo",
+      "local": "local",
+      "stack": "stack",
+      "hobbies": "gostos"
+    },
+    "desc": {
+      "help": "mostra a lista de comandos",
+      "whoami": "quem sou eu",
+      "sobre": "um resumo sobre mim",
+      "skills": "minhas habilidades",
+      "exp": "minha experiência",
+      "foco": "no que estou focado agora",
+      "gostos": "música, filmes, jogos...",
+      "redes": "minhas redes sociais",
+      "funfacts": "curiosidades",
+      "stack": "minha stack",
+      "neofetch": "ficha do sistema",
+      "ls": "lista os \"arquivos\"",
+      "date": "data e hora atuais",
+      "echo": "repete um texto",
+      "cd": "navega (ex: cd pensamentos)",
+      "sudo": "tentativa nobre",
+      "clear": "limpa a tela"
+    }
   }
 }

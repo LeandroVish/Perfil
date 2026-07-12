@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { usePageMeta } from '@/composables/usePageMeta'
+import { useSound } from '@/composables/useSound'
 import { useProfileStore } from '@/stores/profile'
 import { thoughtsByRealm } from '@/data/thoughts'
 import ThoughtBlock from '@/components/thoughts/ThoughtBlock.vue'
 
-usePageMeta('Pensamentos')
+const { t, tm } = useI18n()
+const { playClick, playPortal } = useSound()
+
+usePageMeta(() => t('meta.thoughts'))
 
 const { profile } = useProfileStore()
 
@@ -15,15 +20,13 @@ const overworldSection = ref<HTMLElement | null>(null)
 
 const scene = "url('/gallery/4K%20Minecraft%20Nature.jpeg')"
 
-const splashes = [
-  'Agora com mais ideias!',
-  'Feito à mão, bloco por bloco!',
-  'Com café incluído!',
-  'Cuidado com os Creepers!',
-]
-const splash = splashes[Math.floor(Math.random() * splashes.length)]
+const splash = computed(() => {
+  const list = tm('thoughts.splashes') as unknown as string[]
+  return list[Math.floor(Math.random() * list.length)]
+})
 
 function scrollToOverworld() {
+  playClick()
   overworldSection.value?.scrollIntoView({ behavior: 'smooth' })
 }
 </script>
@@ -50,7 +53,7 @@ function scrollToOverworld() {
             PENSA<br />MENTOS
           </h1>
           <p class="mt-3 font-pixel text-[0.6rem] text-[#d7d7d7] drop-shadow-[2px_2px_0_rgba(0,0,0,0.6)]">
-            EDIÇÃO PESSOAL
+            {{ t('thoughts.edition') }}
           </p>
           <span
             class="animate-splash mc-splash absolute -right-2 -top-2 text-[0.6rem] sm:text-xs"
@@ -67,25 +70,25 @@ function scrollToOverworld() {
           :enter="{ opacity: 1, y: 0, transition: { delay: 150 } }"
         >
           <button type="button" class="mc-btn w-full" @click="scrollToOverworld">
-            Overworld — Pensamentos
+            {{ t('thoughts.overworldBtn') }}
           </button>
 
-          <RouterLink to="/pensamentos/nether" class="mc-btn w-full">
-            Ir para o Nether
+          <RouterLink to="/pensamentos/nether" class="mc-btn w-full" @click="playPortal">
+            {{ t('thoughts.netherBtn') }}
           </RouterLink>
 
-          <RouterLink to="/pensamentos/the-end" class="mc-btn w-full">
-            Ir para o The End
+          <RouterLink to="/pensamentos/the-end" class="mc-btn w-full" @click="playPortal">
+            {{ t('thoughts.endBtn') }}
           </RouterLink>
 
           <div class="grid grid-cols-2 gap-3 pt-1">
-            <RouterLink to="/sobre" class="mc-btn">Sobre</RouterLink>
-            <RouterLink to="/" class="mc-btn">Início</RouterLink>
+            <RouterLink to="/sobre" class="mc-btn" @click="playClick">{{ t('thoughts.aboutBtn') }}</RouterLink>
+            <RouterLink to="/" class="mc-btn" @click="playClick">{{ t('thoughts.homeBtn') }}</RouterLink>
           </div>
         </div>
 
         <p class="mt-8 font-pixel text-[0.5rem] text-white/70 drop-shadow-[1px_1px_0_rgba(0,0,0,0.7)]">
-          v1.0 — Perfil de {{ profile.name }}
+          {{ t('thoughts.versionBy', { name: profile.name }) }}
         </p>
       </div>
     </section>
@@ -98,7 +101,7 @@ function scrollToOverworld() {
       <h2
         class="mb-8 text-center font-pixel text-lg text-primary drop-shadow-[2px_2px_0_rgba(0,0,0,0.5)] sm:text-2xl"
       >
-        Overworld
+        {{ t('thoughts.overworld') }}
       </h2>
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <ThoughtBlock

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, X } from '@lucide/vue'
 import { useWindowScroll } from '@vueuse/core'
 import { useThemeStore } from '@/stores/theme'
 import { setLocale, getLocale } from '@/i18n'
@@ -11,8 +10,6 @@ const route = useRoute()
 const { t } = useI18n()
 const themeStore = useThemeStore()
 const { y } = useWindowScroll()
-
-const isMenuOpen = ref(false)
 
 const navItems = computed(() => [
   { to: '/', label: t('nav.home'), name: 'home' },
@@ -32,10 +29,6 @@ function isActive(name: string) {
 function toggleLocale() {
   setLocale(currentLocale.value === 'pt-BR' ? 'en' : 'pt-BR')
 }
-
-function closeMenu() {
-  isMenuOpen.value = false
-}
 </script>
 
 <template>
@@ -51,9 +44,8 @@ function closeMenu() {
       <RouterLink
         to="/"
         class="text-lg font-bold tracking-tight text-foreground transition-colors hover:text-primary"
-        @click="closeMenu"
       >
-        Perfil
+        Portfólio
       </RouterLink>
 
       <nav class="hidden items-center gap-1 md:flex">
@@ -85,36 +77,7 @@ function closeMenu() {
         >
           <span class="text-lg">{{ themeStore.isDark ? '☀️' : '🌙' }}</span>
         </button>
-
-        <button
-          type="button"
-          class="rounded-lg p-2 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground md:hidden"
-          aria-label="Menu"
-          @click="isMenuOpen = !isMenuOpen"
-        >
-          <X v-if="isMenuOpen" :size="20" />
-          <Menu v-else :size="20" />
-        </button>
       </div>
     </div>
-
-    <nav
-      v-if="isMenuOpen"
-      class="border-t border-border bg-background px-4 py-4 md:hidden"
-      v-motion
-      :initial="{ opacity: 0, y: -8 }"
-      :enter="{ opacity: 1, y: 0 }"
-    >
-      <RouterLink
-        v-for="item in navItems"
-        :key="item.name"
-        :to="item.to"
-        class="block rounded-lg px-4 py-3 text-sm font-medium transition-colors"
-        :class="isActive(item.name) ? 'bg-primary/10 text-primary' : 'text-muted hover:text-foreground'"
-        @click="closeMenu"
-      >
-        {{ item.label }}
-      </RouterLink>
-    </nav>
   </header>
 </template>
